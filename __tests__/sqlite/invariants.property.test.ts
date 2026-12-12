@@ -289,5 +289,6 @@ describe("the engine's invariants over random worlds", () => {
     expect(completions).toBeGreaterThan(SCRIPTS * 2);
     expect(negative).toBeGreaterThan(0);
     expect(refusals).toBeGreaterThan(0);
-  });
+    // Random SQLite worlds: about a second locally, several seconds on a shared CI runner.
+  }, 60_000);
 });
