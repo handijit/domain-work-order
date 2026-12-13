@@ -28,7 +28,8 @@ completed → delivered → closed`, the side states `awaiting_approval`, `await
   (`service.visit_complete`, `service.expert_approved`, `service.open_safekeeping`, a sector's
   closing condition).
 - **Deferral.** A deferred line needs an urgency (`urgent`, `soon`, `watch`) and a day; its
-  outcome is `open`, `moved` or `abandoned`. The deferred list outlives the order.
+  outcome is `open`, `moved` or `abandoned`. The deferred list outlives the order and filters by
+  customer, object, day, outcome and urgency (one or several).
 - **The part reservation rules R1–R6.** Reserve on add and follow the quantity (R1), all or
   nothing, else "Sipariş edilecek" (R2), release on reject, defer, delete and cancel (R3), retry
   the waiting lines when goods arrive (R4), hand over on a move (R5), issue the counted lines on

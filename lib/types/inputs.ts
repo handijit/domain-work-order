@@ -186,6 +186,8 @@ type DeferredQuery = {
   dueBy?: string;
   /** Default `open`. */
   outcome?: DeferredOutcome | "all";
+  /** One urgency or several; none (or an empty list) is every urgency. */
+  urgency?: DeferUrgency | readonly DeferUrgency[];
   limit?: number;
   offset?: number;
 };

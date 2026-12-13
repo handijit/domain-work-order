@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-13
+
+### Added
+
+- `listDeferred({ urgency })`: one urgency or several (`urgent`, `soon`, `watch`); none or an
+  empty list is every urgency, an unknown one refuses (`INVALID`, field `urgency`).
+
 ## [1.1.0] - 2026-12-13
 
 ### Added

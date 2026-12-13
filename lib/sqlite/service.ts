@@ -33,6 +33,7 @@ import type {
   ApprovalStatus,
   CoverageInput,
   DeferredLine,
+  DeferUrgency,
   GuardContext,
   LineStock,
   Page,
@@ -1615,6 +1616,18 @@ const createWorkOrderService = (
     };
   };
 
+  /** The deferred list's urgency filter: one value or several, each a known urgency. */
+  const readUrgencies = (value: unknown): readonly DeferUrgency[] => {
+    if (value === undefined) return [];
+    const check = createChecker(texts);
+    const values = Array.isArray(value) ? value : [value];
+    const read = values.map((one) =>
+      check.choice("urgency", one, DEFER_URGENCIES)
+    );
+    checked(check);
+    return [...new Set(read as DeferUrgency[])];
+  };
+
   const listDeferred = (
     input: Parameters<WorkOrderApi["listDeferred"]>[0] = {}
   ): Page<DeferredLine> => {
@@ -1644,6 +1657,13 @@ const createWorkOrderService = (
     if (input.dueBy !== undefined) {
       conditions.push("l.defer_until <= ?");
       params.push(input.dueBy);
+    }
+    const urgencies = readUrgencies(input.urgency);
+    if (urgencies.length > 0) {
+      conditions.push(
+        `l.defer_urgency IN (${urgencies.map(() => "?").join(", ")})`
+      );
+      params.push(...urgencies);
     }
     const where = conditions.join(" AND ");
     const limit = Math.min(

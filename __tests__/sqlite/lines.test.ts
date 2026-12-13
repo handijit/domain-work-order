@@ -399,6 +399,15 @@ describe("approvals and deferrals", () => {
     ]);
     expect(ids({ customerAccountId: w.insurer })).toEqual([]);
     expect(ids({ dueBy: "2027-03-01" })).toEqual([soon.id, watch.id]);
+    expect(ids({ urgency: "soon" })).toEqual([soon.id]);
+    expect(ids({ urgency: ["watch", "urgent", "watch"] })).toEqual([
+      urgent.id,
+      watch.id,
+    ]);
+    expect(ids({ urgency: [] })).toEqual([urgent.id, soon.id, watch.id]);
+    expect(
+      fieldsOf(() => w.service.listDeferred({ urgency: "later" as never }))
+    ).toEqual(["urgency"]);
     const given = w.service.setDeferredOutcome({
       id: soon.id,
       version: soon.version,
