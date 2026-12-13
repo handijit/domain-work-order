@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
+### Added
+
+- `WORK_ORDER_MODULE` from `/sqlite`: the module (`workorder`) for `@handijitcom/engine-kit`'s migration
+  chain, so an engine declares it without an adapter, after `party`.
+
 ## [1.0.0] - 2026-12-12
 
 First release under the `@handijitcom` scope: previously `@handijit/domain-work-order` 0.1.2,

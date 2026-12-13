@@ -138,6 +138,10 @@ flow.transition(userId, {
 });
 ```
 
+For an engine's migration chain, `WORK_ORDER_MODULE` (same entry) declares the module as
+`@handijitcom/engine-kit`'s `defineEngineModule` takes it: `workorder`, layer `domain`, its tables
+and steps, after `party`.
+
 ## Tables
 
 Prefix `workorder_` (ORTAK §2); one schema step, made by `migrateWorkOrderSchema`, declared in

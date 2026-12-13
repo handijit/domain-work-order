@@ -2,6 +2,7 @@
 // migration and the service. The list below IS the entry's public contract; this file holds no
 // logic.
 export {
+  WORK_ORDER_MODULE,
   migrateWorkOrderSchema,
   WORK_ORDER_SCHEMA_V1_SQL,
   WORK_ORDER_SCHEMA_VERSION,

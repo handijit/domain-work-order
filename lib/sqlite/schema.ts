@@ -7,6 +7,8 @@ import {
 } from "@handijitcom/data/sqlite";
 import type { SqlConnection, Transaction } from "@handijitcom/data/sqlite";
 
+import { WORK_ORDER_TABLES } from "./tables";
+
 /** The module's short name (ORTAK §2): its tables are `workorder_…`, its version `workorder_schema`. */
 const NAME = "workorder";
 
@@ -215,8 +217,23 @@ const migrateWorkOrderSchema = (
 const workOrderSchemaVersion = (db: SqlConnection): number =>
   moduleSchemaVersion(db, NAME);
 
+/**
+ * The module as an engine's migration chain takes it (`@handijitcom/engine-kit`'s
+ * `defineEngineModule`, ORTAK §8): every engine declares it from here, so its name, layer, tables
+ * and steps never drift between engines. Its tables reference `party`'s (`party_account`,
+ * `party_contact_address`), which migrate first (`after`).
+ */
+const WORK_ORDER_MODULE = Object.freeze({
+  name: "workorder",
+  layer: "domain",
+  tables: Object.freeze(Object.values(WORK_ORDER_TABLES)),
+  steps: STEPS,
+  after: Object.freeze(["party"]),
+} as const);
+
 export type { MigrateWorkOrderOptions };
 export {
+  WORK_ORDER_MODULE,
   migrateWorkOrderSchema,
   WORK_ORDER_SCHEMA_V1_SQL,
   WORK_ORDER_SCHEMA_VERSION,

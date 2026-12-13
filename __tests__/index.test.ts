@@ -54,6 +54,7 @@ const EXPECTED = {
     "workOrderError",
   ],
   sqlite: [
+    "WORK_ORDER_MODULE",
     "WORK_ORDER_SCHEMA_V1_SQL",
     "WORK_ORDER_SCHEMA_VERSION",
     "WORK_ORDER_TABLES",
