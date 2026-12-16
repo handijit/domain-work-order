@@ -8,6 +8,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [1.4.0] - 2026-12-16
 
+### Breaking
+
+- Profitability: a carded part line with "Stoktan düş" off now costs its part's average stock
+  cost (taken when the order completes) instead of nothing, so its margin changes. By semver
+  this is a major; it was released as 1.4.0 and is not republished (no released program
+  depended on the old figure). Later changes like it get a major.
+
 ### Added
 
 - A line's `stockCost` and the stock hook's optional `averageCost(variantId)` (the stock
