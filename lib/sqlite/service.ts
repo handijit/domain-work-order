@@ -67,7 +67,7 @@ import type {
 import { assertInput, createChecker } from "./check";
 import type { Checker } from "./check";
 import { toCoverage, toLine, toTotal, toType, toWorkOrder } from "./rows";
-import { createStockRules, isStocked } from "./stock";
+import { createStockRules, isStockCosted, isStocked } from "./stock";
 import type { LineIssues, StockLine } from "./stock";
 import { WORK_ORDER_TABLES } from "./tables";
 
@@ -283,16 +283,42 @@ const createWorkOrderService = (
         issued.get(row.id as string) ?? new Map()
       );
   };
+  /**
+   * Records on each live line what a completion makes it cost the stock without an issue: a
+   * counted carded part with "Stoktan düş" off takes the variant's weighted average cost now, the
+   * same basis its issue would have left at; every other line (and every line on a cancellation)
+   * holds none.
+   */
+  const recordStockCosts = (
+    workOrder: WorkOrder,
+    rows: readonly Row[],
+    mode: "complete" | "cancel"
+  ): void => {
+    if (stock?.averageCost === undefined) return;
+    for (const row of rows) {
+      if (row.deleted_at !== null) continue;
+      const line = toLine(row, workOrder.currency);
+      const cost =
+        mode === "complete" &&
+        isStockCosted(line) &&
+        isCounted(line.approvalStatus)
+          ? stock.averageCost(line.itemId)
+          : null;
+      if (cost !== line.stockCost)
+        lines.update(line.id, line.version, { stock_cost: cost });
+    }
+  };
   // Every line, removed ones too: a line removed, or turned from a part into labour, after a
   // reopening still has its issue to give back.
-  const settle = (workOrder: WorkOrder, mode: "complete" | "cancel"): void =>
+  const settle = (workOrder: WorkOrder, mode: "complete" | "cancel"): void => {
+    const rows = lineRows(workOrder.id, "include");
     rules?.settle(
       workOrder,
-      lineRows(workOrder.id, "include").map((row) =>
-        stockLine(row, workOrder.currency)
-      ),
+      rows.map((row) => stockLine(row, workOrder.currency)),
       mode
     );
+    recordStockCosts(workOrder, rows, mode);
+  };
 
   // --- Guards -----------------------------------------------------------------------
 
@@ -1132,6 +1158,7 @@ const createWorkOrderService = (
         discount_rate: 0,
         vat_rate: 0,
         unit_cost: null,
+        stock_cost: null,
         serial_no: null,
         serial_id: null,
         employee_id: null,
@@ -1327,6 +1354,7 @@ const createWorkOrderService = (
         discount_rate: before.discount_rate,
         vat_rate: before.vat_rate,
         unit_cost: before.unit_cost,
+        stock_cost: null,
         serial_no: before.serial_no,
         serial_id: before.serial_id,
         employee_id: null,
@@ -1734,6 +1762,20 @@ const createWorkOrderService = (
       if (!isCounted(line.approvalStatus)) continue;
       sums.net += line.net;
       if (stock !== undefined && isStocked(line)) continue;
+      // "Stoktan düş" off: what the part would have left the stock at, like an issue (none
+      // before the completion, like an issue), unless the line names a unit cost of its own.
+      if (
+        stock?.averageCost !== undefined &&
+        isStockCosted(line) &&
+        line.unitCost === null
+      ) {
+        if (line.stockCost !== null)
+          sums.partCost += lineAmount(
+            asQty4(line.quantity),
+            asPrice4(line.stockCost)
+          );
+        continue;
+      }
       if (line.unitCost === null) {
         uncostedLines += 1;
         continue;

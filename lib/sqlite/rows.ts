@@ -102,6 +102,7 @@ const toLine = (row: Row, currency: string): WorkOrderLine => {
     discountRate: row.discount_rate as number,
     vatRate: row.vat_rate as number,
     unitCost: typeof row.unit_cost === "number" ? row.unit_cost : null,
+    stockCost: typeof row.stock_cost === "number" ? row.stock_cost : null,
     serialNo: textOrNull(row.serial_no),
     serialId: textOrNull(row.serial_id),
     employeeId: textOrNull(row.employee_id),

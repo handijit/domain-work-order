@@ -135,6 +135,13 @@ type WorkOrderLine = {
    * (`deductStock` on), whose cost is its issue at the weighted average cost.
    */
   unitCost: number | null;
+  /**
+   * `Price4`, lira: the weighted average cost a carded part line with "Stoktan düş" off would
+   * have left the stock at, recorded when the order completes (the stock hook's `averageCost`)
+   * and cleared on a cancellation. Null before then and on every other line. Profitability counts
+   * it in `partCost`, like an issue; never shown.
+   */
+  stockCost: number | null;
   /** The serial number of the part fitted (`parts.serial.assign`), shown and printed only. */
   serialNo: string | null;
   /**
@@ -258,9 +265,15 @@ type WorkOrderProfit = {
   currency: string;
   /** The counted (`not_required`, `approved`) lines' net of VAT: the approved amount. */
   net: number;
-  /** What left the stock for the order's parts at the weighted average cost, net of returns. */
+  /**
+   * What left the stock for the order's parts at the weighted average cost, net of returns, and
+   * what counted carded part lines with "Stoktan düş" off would have left it at (`stockCost`).
+   */
   partCost: number;
-  /** The unit cost of counted part lines the stock does not follow (free-text, no stock hook). */
+  /**
+   * The unit cost of counted part lines the stock does not follow (free-text, no stock hook, or
+   * "Stoktan düş" off with a `unitCost` of its own).
+   */
   materialCost: number;
   labourCost: number;
   /** The unit cost of counted service and surcharge lines. */

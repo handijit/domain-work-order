@@ -170,6 +170,12 @@ const line = defineTable({
       scale: "price4",
       specName: "birim_maliyet",
     },
+    stock_cost: {
+      type: "integer",
+      nullable: true,
+      scale: "price4",
+      specName: "stok_maliyeti",
+    },
     serial_no: { type: "text", nullable: true, specName: "seri_no" },
     serial_id: { type: "text", nullable: true, specName: "stok_seri_id" },
     employee_id: {
@@ -202,7 +208,7 @@ const line = defineTable({
   },
   search: ["description"],
   description:
-    "A line of a work order (`is_emri_kalem`): labour, part, service, surcharge or external service, its product card and warehouse, quantity, net price, discount and VAT rate, unit cost (lines the stock does not follow), serial number, performer, coverage flag, approval status and deferral. Its amount is derived; a part's reservation and issue are `@handijitcom/domain-stock`'s, sourced `workorder.line` and `workorder.work_order`.",
+    "A line of a work order (`is_emri_kalem`): labour, part, service, surcharge or external service, its product card and warehouse, quantity, net price, discount and VAT rate, unit cost (lines the stock does not follow), stock cost (a carded part the stock does not follow, at completion), serial number, performer, coverage flag, approval status and deferral. Its amount is derived; a part's reservation and issue are `@handijitcom/domain-stock`'s, sourced `workorder.line` and `workorder.work_order`.",
 });
 
 const total = defineTable({

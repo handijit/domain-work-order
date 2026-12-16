@@ -61,8 +61,11 @@ const lira = (n: number): number => asPrice4(Math.round(n * 10_000));
 const kurus = (n: number): number => Math.round(n * 100);
 
 type WorldOptions = {
-  /** The reservation hook: the real ledger (default), the memory one, or none. */
-  stock?: "ledger" | "memory" | "none";
+  /**
+   * The reservation hook: the real ledger (default), the memory one, the ledger without its
+   * `averageCost` (a host on an older stock face), or none.
+   */
+  stock?: "ledger" | "memory" | "no-average" | "none";
   /** The ledger's negative stock policy; default `warn` (K-6). */
   policy?: NegativeStockPolicy;
   hooks?: WorkOrderHooks;
@@ -105,7 +108,13 @@ const openWorld = (options: WorldOptions = {}) => {
   const memory: MemoryStock = createMemoryStock();
   const kind = options.stock ?? "ledger";
   const stock: WorkOrderStock | undefined =
-    kind === "ledger" ? ledger : kind === "memory" ? memory : undefined;
+    kind === "ledger"
+      ? ledger
+      : kind === "memory"
+        ? memory
+        : kind === "no-average"
+          ? ({ ...ledger, averageCost: undefined } as unknown as WorkOrderStock)
+          : undefined;
   const events: WorkOrderEvent[] = [];
   const hostRequirements = options.hostRequirements ?? [];
   const [field, workshop] = compileWorkOrderWorkflows(options.layers, {

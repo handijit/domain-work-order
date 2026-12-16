@@ -194,10 +194,20 @@ ALTER TABLE workorder_line
   ADD COLUMN deduct_stock INTEGER NOT NULL DEFAULT 1 CHECK (deduct_stock IN (0, 1));
 `;
 
+/**
+ * Step 3: a line's `stock_cost`, the weighted average cost a carded part line with "Stoktan düş"
+ * off would have left the stock at, recorded on completion; null on every line from before.
+ */
+const WORK_ORDER_SCHEMA_V3_SQL = `
+ALTER TABLE workorder_line
+  ADD COLUMN stock_cost INTEGER CHECK (stock_cost IS NULL OR stock_cost >= 0);
+`;
+
 /** The steps, in order: step `n` takes the tables from version `n - 1` to `n`. */
 const STEPS: readonly string[] = [
   WORK_ORDER_SCHEMA_V1_SQL,
   WORK_ORDER_SCHEMA_V2_SQL,
+  WORK_ORDER_SCHEMA_V3_SQL,
 ];
 
 /** The version this package's service expects. */
@@ -249,6 +259,7 @@ export {
   migrateWorkOrderSchema,
   WORK_ORDER_SCHEMA_V1_SQL,
   WORK_ORDER_SCHEMA_V2_SQL,
+  WORK_ORDER_SCHEMA_V3_SQL,
   WORK_ORDER_SCHEMA_VERSION,
   workOrderSchemaVersion,
 };

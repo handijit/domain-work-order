@@ -12,8 +12,10 @@ describe("the memory stock", () => {
     const stock = createMemoryStock();
     expect(stock.onHand(V, W)).toBe(0);
     expect(stock.available(V, W)).toBe(0);
+    expect(stock.averageCost?.(V)).toBe(0);
     stock.receive(V, W, 20_000, 1_000_000);
     stock.receive(V, X, 20_000, 2_000_000);
+    expect(stock.averageCost?.(V)).toBe(1_500_000);
     stock.receive(V, W, 0);
     expect(stock.available(V, W)).toBe(20_000);
     stock.reserve({

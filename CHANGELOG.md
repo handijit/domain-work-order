@@ -6,6 +6,25 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-16
+
+### Added
+
+- A line's `stockCost` and the stock hook's optional `averageCost(variantId)` (the stock
+  service's). When an order completes, a counted carded part line with "Stoktan düş" off records
+  the variant's weighted average cost then, the same basis its issue would have left at; a
+  cancellation clears it. Profitability counts it in `partCost` (quantity × `stockCost`), so a
+  checked and an unchecked line of the same part give the same cost and margin.
+- Schema step 3: `workorder_line.stock_cost`, null on every line from before.
+- The memory stock (`/testing`) answers `averageCost`.
+
+### Changed
+
+- A carded part line with "Stoktan düş" off and no `unitCost` of its own is no longer an
+  uncosted line when the stock hook gives `averageCost`: it costs nothing before the completion
+  (like an issue) and its `stockCost` after it. A `unitCost` it names still counts in
+  `materialCost`.
+
 ## [1.3.0] - 2026-12-16
 
 ### Added

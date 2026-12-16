@@ -38,7 +38,10 @@ completed → delivered → closed`, the side states `awaiting_approval`, `await
   refuses a lot or a serial number below zero.
 - **"Stoktan düş" per line** (`deductStock`, default on). Off, the stock never follows the line:
   no reservation, no issue, never "Sipariş edilecek", no warehouse needed, and it may carry its
-  `unitCost` like a free-text part. Its amount counts in the total the same. Turning it off on an
+  `unitCost` like a free-text part. Its amount counts in the total the same. Without a
+  `unitCost` of its own it costs what its issue would have: on completion the line records the
+  stock's weighted average cost (`stockCost`, the hook's `averageCost`), and profitability counts
+  it in `partCost` like an issue. Turning it off on an
   open order releases the line's reservation; turning it on reserves (R1, R2).
 - **The derived total** (`workorder_total`): only `not_required` and `approved` lines, per kind,
   inside (K) and outside (D) the coverage, VAT rounded once per rate.
@@ -149,8 +152,8 @@ and steps, after `party`.
 
 ## Tables
 
-Prefix `workorder_` (ORTAK §2); two schema steps (step 2 adds the line's `deduct_stock`, on for
-every line from before), made by `migrateWorkOrderSchema`, declared in
+Prefix `workorder_` (ORTAK §2); three schema steps (step 2 adds the line's `deduct_stock`, on for
+every line from before; step 3 its `stock_cost`), made by `migrateWorkOrderSchema`, declared in
 `WORK_ORDER_TABLES`. Class: **A** main, **T** derived, **Y** auxiliary.
 
 | Table                  | Class | What it keeps                                                                                        |

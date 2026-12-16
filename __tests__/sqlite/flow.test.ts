@@ -344,10 +344,10 @@ describe("the schema", () => {
     expect(workOrderSchemaVersion(db)).toBe(0);
     expect(
       migrateWorkOrderSchema(db, { transaction: savepointTransaction(db) })
-    ).toEqual({ from: 0, to: 2 });
-    expect(WORK_ORDER_SCHEMA_VERSION).toBe(2);
-    expect(migrateWorkOrderSchema(db)).toEqual({ from: 2, to: 2 });
-    expect(workOrderSchemaVersion(db)).toBe(2);
+    ).toEqual({ from: 0, to: 3 });
+    expect(WORK_ORDER_SCHEMA_VERSION).toBe(3);
+    expect(migrateWorkOrderSchema(db)).toEqual({ from: 3, to: 3 });
+    expect(workOrderSchemaVersion(db)).toBe(3);
     expect(WORK_ORDER_SCHEMA_V1_SQL).toContain("REFERENCES party_account (id)");
     const tables = (
       db

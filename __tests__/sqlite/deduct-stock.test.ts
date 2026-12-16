@@ -117,23 +117,38 @@ describe("a line with deductStock off never reserves or issues", () => {
     ).toEqual(["deductStock"]);
   });
 
-  test("profitability: off is costed by its unit cost, uncosted without one", () => {
+  test("profitability: off is costed by its own unit cost, else at the average on completion", () => {
     const w = open();
     const balata = w.product("BALATA");
     w.receive(balata, 5, 200);
     const wo = w.order();
     w.part(wo.id, balata, 1);
     w.part(wo.id, balata, 1, { ...OFF, unitCost: lira(150) });
-    w.part(wo.id, balata, 1, OFF);
+    const bare = w.part(wo.id, balata, 1, OFF);
     w.step(wo.id, "start");
     w.step(wo.id, "complete");
     expect(w.service.profitability({ workOrderIds: [wo.id] })[0]).toMatchObject(
       {
         net: kurus(300),
-        partCost: kurus(200),
+        partCost: kurus(400),
         materialCost: kurus(150),
-        uncostedLines: 1,
+        uncostedLines: 0,
       }
+    );
+    expect(fresh(w, bare.id).stockCost).toBe(lira(200));
+  });
+
+  test("without the stock's average cost, off is uncosted without a unit cost of its own", () => {
+    const w = open({ stock: "no-average" });
+    const balata = w.product("BALATA");
+    w.receive(balata, 5, 200);
+    const wo = w.order();
+    const off = w.part(wo.id, balata, 1, OFF);
+    w.step(wo.id, "start");
+    w.step(wo.id, "complete");
+    expect(fresh(w, off.id).stockCost).toBeNull();
+    expect(w.service.profitability({ workOrderIds: [wo.id] })[0]).toMatchObject(
+      { partCost: 0, materialCost: 0, uncostedLines: 1 }
     );
   });
 
@@ -332,8 +347,8 @@ describe("reject, defer, delete and cancel release only what was reserved", () =
   });
 });
 
-describe("schema step 2", () => {
-  test("lines from before the step are on", () => {
+describe("schema steps 2 and 3", () => {
+  test("lines from before the steps are on and hold no stock cost", () => {
     const db = new DatabaseSync(":memory:");
     migrateDataTables(db);
     migrateModule(db, {
@@ -356,10 +371,103 @@ describe("schema step 2", () => {
       "INSERT INTO workorder_line (id, created_at, updated_at, work_order_id, kind, quantity, approval_status) VALUES (?, ?, ?, ?, 'part', 10000, 'not_required')"
     ).run(id(3), at, at, id(2));
     expect(workOrderSchemaVersion(db)).toBe(1);
-    expect(migrateWorkOrderSchema(db)).toEqual({ from: 1, to: 2 });
-    expect(db.prepare("SELECT deduct_stock FROM workorder_line").get()).toEqual(
-      { deduct_stock: 1 }
-    );
+    expect(migrateWorkOrderSchema(db)).toEqual({ from: 1, to: 3 });
+    expect(
+      db.prepare("SELECT deduct_stock, stock_cost FROM workorder_line").get()
+    ).toEqual({ deduct_stock: 1, stock_cost: null });
     db.close();
+  });
+});
+
+// The owner's rule (16 Dec 2026): "Stoktan düş" changes only the part's stock. Every cost and
+// profit figure counts an unchecked line exactly as if it had been issued: the part's weighted
+// average cost when the order completes ("Hazır"), times the quantity; never 0.
+describe("an unchecked part line costs what its issue would have", () => {
+  const costed = (w: World, id: string) => {
+    const profit = w.service.profitability({ workOrderIds: [id] })[0];
+    return {
+      partCost: profit?.partCost,
+      cost: profit?.cost,
+      margin: profit?.margin,
+      uncostedLines: profit?.uncostedLines,
+    };
+  };
+
+  for (const stock of ["ledger", "memory"] as const)
+    test(`checked and unchecked lines of the same part give the same cost and margin (${stock})`, () => {
+      const w = open({ stock });
+      const balata = w.product("BALATA");
+      w.receive(balata, 2, 100);
+      w.receive(balata, 2, 300);
+      const checked = w.order();
+      const unchecked = w.order();
+      w.part(checked.id, balata, 3);
+      const line = w.part(unchecked.id, balata, 3, OFF);
+      // Nothing is costed before "Hazır", either way.
+      expect(costed(w, unchecked.id)).toEqual(costed(w, checked.id));
+      expect(costed(w, unchecked.id).partCost).toBe(0);
+      for (const id of [checked.id, unchecked.id]) {
+        w.step(id, "start");
+        w.step(id, "complete");
+      }
+      expect(costed(w, unchecked.id)).toEqual(costed(w, checked.id));
+      expect(costed(w, unchecked.id)).toEqual({
+        partCost: kurus(600),
+        cost: kurus(600),
+        margin: kurus(300) - kurus(600),
+        uncostedLines: 0,
+      });
+      // The stock moved only for the checked line.
+      expect(w.service.issuedParts({ workOrderId: unchecked.id })).toEqual([]);
+      expect(fresh(w, line.id).stockCost).toBe(lira(200));
+    });
+
+  test("the average is taken on completion, again after a reopening, and goes on a cancellation", () => {
+    const w = open();
+    const yag = w.product("YAG");
+    w.receive(yag, 1, 100);
+    const wo = w.order();
+    const line = w.part(wo.id, yag, 2, OFF);
+    const rejected = w.part(wo.id, yag, 1, {
+      ...OFF,
+      approvalStatus: "rejected",
+    });
+    const removed = w.part(wo.id, yag, 1, OFF);
+    w.service.removeLine({ id: removed.id, version: removed.version });
+    w.step(wo.id, "start");
+    // Goods at another price before "Hazır" move the average the line takes.
+    w.receive(yag, 1, 300);
+    w.step(wo.id, "complete");
+    expect(fresh(w, line.id).stockCost).toBe(lira(200));
+    expect(fresh(w, rejected.id).stockCost).toBeNull();
+    expect(costed(w, wo.id).partCost).toBe(kurus(400));
+    w.step(wo.id, "reopen", "Eksik iş");
+    // Reopened, the line keeps its cost until the next completion takes the average again.
+    expect(costed(w, wo.id).partCost).toBe(kurus(400));
+    w.receive(yag, 2, 500);
+    w.step(wo.id, "complete");
+    expect(fresh(w, line.id).stockCost).toBe(lira(350));
+    w.step(wo.id, "reopen", "Eksik iş");
+    // Turned on, the issue takes over: the recorded cost goes on the next completion.
+    const on = fresh(w, line.id);
+    w.service.updateLine({ id: on.id, version: on.version, deductStock: true });
+    w.step(wo.id, "complete");
+    expect(fresh(w, line.id).stockCost).toBeNull();
+    expect(costed(w, wo.id).partCost).toBe(kurus(700));
+  });
+
+  test("a cancellation clears the recorded cost", () => {
+    const w = open();
+    const yag = w.product("YAG");
+    w.receive(yag, 1, 100);
+    const wo = w.order();
+    const line = w.part(wo.id, yag, 1, OFF);
+    w.step(wo.id, "start");
+    w.step(wo.id, "complete");
+    expect(fresh(w, line.id).stockCost).toBe(lira(100));
+    w.step(wo.id, "reopen", "Eksik iş");
+    w.step(wo.id, "cancel", "Müşteri vazgeçti");
+    expect(fresh(w, line.id).stockCost).toBeNull();
+    expect(costed(w, wo.id).partCost).toBe(0);
   });
 });

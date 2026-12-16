@@ -91,6 +91,7 @@ const createMemoryStock = (): MemoryStock => {
       return true;
     },
     reservation: (source) => reservations.get(keyOf(source)) ?? null,
+    averageCost: (variantId) => asPrice4(cost.get(variantId) ?? 0),
     allocate: ({ quantity }) => ({
       parts: [{ locationId: null, lotId: null, quantity }],
       missing: asQty4(0),

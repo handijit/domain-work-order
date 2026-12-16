@@ -116,6 +116,13 @@ type WorkOrderStock = {
   movementsOf(source: StockSource): readonly StockMovement[];
   /** Where a serial number is: its issue leaves from there. Left out, from no location or lot. */
   serials?: { get(id: string): StockSerial | null };
+  /**
+   * A variant's weighted average cost now (`Price4`, lira; 0 before its first movement): what an
+   * issue would leave at. The work order records it on a carded part line with "Stoktan düş" off
+   * when the order completes, so that line costs what it would have cost if issued. Left out,
+   * such a line is costed by its own `unitCost` only.
+   */
+  averageCost?(variantId: string): number;
 };
 
 /** An account as the work order checks it (`@handijitcom/domain-party`'s `Account`). */

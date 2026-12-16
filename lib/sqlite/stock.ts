@@ -93,6 +93,15 @@ const isStocked = (
   line.warehouseId !== null &&
   line.deductStock;
 
+/**
+ * Whether a line costs what its part would have left the stock at without being issued: a
+ * carded part with "Stoktan düş" off (`stockCost`, recorded on completion).
+ */
+const isStockCosted = (
+  line: Pick<WorkOrderLine, "kind" | "itemId" | "deductStock">
+): line is WorkOrderLine & { itemId: string } =>
+  line.kind === "part" && line.itemId !== null && !line.deductStock;
+
 /** What a line's entry for its current product card and warehouse says is issued. */
 const currentIssued = (
   line: WorkOrderLine & { itemId: string; warehouseId: string },
@@ -391,4 +400,4 @@ const createStockRules = (
 };
 
 export type { LineIssues, StockLine, StockRules };
-export { createStockRules, isStocked };
+export { createStockRules, isStockCosted, isStocked };
