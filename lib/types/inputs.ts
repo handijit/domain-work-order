@@ -92,6 +92,8 @@ type LineFields = {
   serialNo?: string | null;
   employeeId?: string | null;
   coverageIncluded?: boolean;
+  /** Default on (a new line); off, the stock never follows the line. */
+  deductStock?: boolean;
   partClass?: string | null;
   note?: string;
   sortOrder?: number;

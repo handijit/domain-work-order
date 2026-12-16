@@ -973,6 +973,8 @@ const createWorkOrderService = (
     if (employee !== undefined) patch.employee_id = employee;
     const covered = check.flag("coverageIncluded", input.coverageIncluded);
     if (covered !== undefined) patch.coverage_included = covered;
+    const deduct = check.flag("deductStock", input.deductStock);
+    if (deduct !== undefined) patch.deduct_stock = deduct;
     const partClass = check.optionalText("partClass", input.partClass, 40);
     if (partClass !== undefined) patch.part_class = partClass;
     const note = check.text("note", input.note, TEXT_MAX);
@@ -991,16 +993,27 @@ const createWorkOrderService = (
       });
   };
 
-  /** Whether the stock follows a line's row (a part with a card and a warehouse) and a hook is set. */
+  /** Whether a row's "Stoktan düş" is on (stored `1`, or `true` in a patch). */
+  const deducts = (row: Record<string, unknown>): boolean =>
+    row.deduct_stock === 1 || row.deduct_stock === true;
+
+  /**
+   * Whether the stock follows a line's row (a part with a card, a warehouse and "Stoktan düş"
+   * on) and a hook is set.
+   */
   const isStockedRow = (row: Record<string, unknown>): boolean =>
     stock !== undefined &&
     isStocked({
       kind: row.kind as WorkOrderLine["kind"],
       itemId: row.item_id as string | null,
       warehouseId: row.warehouse_id as string | null,
+      deductStock: deducts(row),
     });
 
-  /** A stocked part needs its warehouse: the given one, the hook's, else a refusal. */
+  /**
+   * A stocked part needs its warehouse: the given one, the hook's, else a refusal. A line with
+   * "Stoktan düş" off needs none.
+   */
   const settleWarehouse = (
     check: Checker,
     row: Record<string, unknown>,
@@ -1010,7 +1023,8 @@ const createWorkOrderService = (
       stock === undefined ||
       row.kind !== "part" ||
       row.item_id === null ||
-      row.warehouse_id !== null
+      row.warehouse_id !== null ||
+      !deducts(row)
     )
       return;
     const fallback = hooks.defaultWarehouse?.(workOrder) ?? null;
@@ -1122,6 +1136,7 @@ const createWorkOrderService = (
         serial_id: null,
         employee_id: null,
         coverage_included: true,
+        deduct_stock: true,
         part_class: null,
         note: "",
         sort_order: nextSort(workOrder.id) + 1,
@@ -1316,6 +1331,7 @@ const createWorkOrderService = (
         serial_id: before.serial_id,
         employee_id: null,
         coverage_included: true,
+        deduct_stock: deducts(before),
         part_class: before.part_class,
         approval_status: status,
         defer_urgency: null,
@@ -1386,6 +1402,7 @@ const createWorkOrderService = (
         "l.kind = 'part'",
         "l.item_id IS NOT NULL",
         "l.warehouse_id IS NOT NULL",
+        "l.deduct_stock = 1",
         "l.approval_status IN ('not_required', 'pending', 'approved')",
         `w.status NOT IN ${LOCKED_SQL}`,
       ];

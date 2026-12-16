@@ -178,6 +178,7 @@ const line = defineTable({
       specName: "yapan_personel_id",
     },
     coverage_included: { type: "boolean", specName: "kapsam" },
+    deduct_stock: { type: "boolean", specName: "stoktan_dus" },
     part_class: { type: "text", nullable: true, specName: "parca_sinifi" },
     approval_status: { type: "text", specName: "onay_durumu" },
     defer_urgency: {

@@ -6,6 +6,17 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-16
+
+### Added
+
+- A line's `deductStock` ("Stoktan düş"; default on, `addLine` and `updateLine` take it). Off, the
+  stock never follows the line: no reservation, no issue on completion, never `toOrder`, no
+  warehouse needed, `lineStock` is null and a `unitCost` may be given; its amount counts the
+  same. Turning it off on an open order releases the line's reservation, on reserves it; a moved
+  line keeps it; a serial number goes when it is turned off.
+- Schema step 2: `workorder_line.deduct_stock`, on for every line from before.
+
 ## [1.2.0] - 2026-12-13
 
 ### Added

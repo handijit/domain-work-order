@@ -337,17 +337,17 @@ describe("totals", () => {
 });
 
 describe("the schema", () => {
-  test("one step, recorded, idempotent, inside the host's transaction", () => {
+  test("its steps, recorded, idempotent, inside the host's transaction", () => {
     const db = new DatabaseSync(":memory:");
     migrateDataTables(db);
     migratePartySchema(db);
     expect(workOrderSchemaVersion(db)).toBe(0);
     expect(
       migrateWorkOrderSchema(db, { transaction: savepointTransaction(db) })
-    ).toEqual({ from: 0, to: 1 });
-    expect(WORK_ORDER_SCHEMA_VERSION).toBe(1);
-    expect(migrateWorkOrderSchema(db)).toEqual({ from: 1, to: 1 });
-    expect(workOrderSchemaVersion(db)).toBe(1);
+    ).toEqual({ from: 0, to: 2 });
+    expect(WORK_ORDER_SCHEMA_VERSION).toBe(2);
+    expect(migrateWorkOrderSchema(db)).toEqual({ from: 2, to: 2 });
+    expect(workOrderSchemaVersion(db)).toBe(2);
     expect(WORK_ORDER_SCHEMA_V1_SQL).toContain("REFERENCES party_account (id)");
     const tables = (
       db

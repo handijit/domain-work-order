@@ -106,6 +106,7 @@ const toLine = (row: Row, currency: string): WorkOrderLine => {
     serialId: textOrNull(row.serial_id),
     employeeId: textOrNull(row.employee_id),
     coverageIncluded: row.coverage_included === 1,
+    deductStock: row.deduct_stock === 1,
     partClass: textOrNull(row.part_class),
     approvalStatus: row.approval_status as ApprovalStatus,
     deferUrgency: textOrNull(row.defer_urgency) as DeferUrgency | null,

@@ -131,8 +131,8 @@ type WorkOrderLine = {
   vatRate: number;
   /**
    * `Price4`, what one unit costs the company (an outside workshop's bill, a free-text part's
-   * purchase price): profitability only. Null when unknown, always null on a stocked part line,
-   * whose cost is its issue at the weighted average cost.
+   * purchase price): profitability only. Null when unknown, always null on a stocked part line
+   * (`deductStock` on), whose cost is its issue at the weighted average cost.
    */
   unitCost: number | null;
   /** The serial number of the part fitted (`parts.serial.assign`), shown and printed only. */
@@ -148,6 +148,12 @@ type WorkOrderLine = {
   employeeId: string | null;
   /** Inside the coverage (the insurer pays it); off: the customer's own request. */
   coverageIncluded: boolean;
+  /**
+   * "Stoktan düş": on (the default), a carded part reserves and is issued on completion; off,
+   * the stock never follows the line (no reservation, issue or `toOrder`). Its amount counts
+   * the same either way.
+   */
+  deductStock: boolean;
   /** The part's class (OEM, equivalent, used), shown only. */
   partClass: string | null;
   approvalStatus: ApprovalStatus;

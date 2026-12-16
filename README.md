@@ -36,6 +36,10 @@ completed → delivered → closed`, the side states `awaiting_approval`, `await
   completion at the weighted average cost, only the difference after a reopening, everything
   back on a cancellation (R6). Short ordinary stock is issued below zero (K-6); the ledger
   refuses a lot or a serial number below zero.
+- **"Stoktan düş" per line** (`deductStock`, default on). Off, the stock never follows the line:
+  no reservation, no issue, never "Sipariş edilecek", no warehouse needed, and it may carry its
+  `unitCost` like a free-text part. Its amount counts in the total the same. Turning it off on an
+  open order releases the line's reservation; turning it on reserves (R1, R2).
 - **The derived total** (`workorder_total`): only `not_required` and `approved` lines, per kind,
   inside (K) and outside (D) the coverage, VAT rounded once per rate.
 - **100 % coverage** of statements, branches, functions and lines; the engine's invariants are
@@ -145,17 +149,18 @@ and steps, after `party`.
 
 ## Tables
 
-Prefix `workorder_` (ORTAK §2); one schema step, made by `migrateWorkOrderSchema`, declared in
+Prefix `workorder_` (ORTAK §2); two schema steps (step 2 adds the line's `deduct_stock`, on for
+every line from before), made by `migrateWorkOrderSchema`, declared in
 `WORK_ORDER_TABLES`. Class: **A** main, **T** derived, **Y** auxiliary.
 
-| Table                  | Class | What it keeps                                                                                    |
-| ---------------------- | ----- | ------------------------------------------------------------------------------------------------ |
-| `workorder_type`       | A     | A type: code (unique among live rows), flow (`workshop`), stage set, intake form template, flags |
-| `workorder_work_order` | A     | An order: number, type, customer, location, object, parent, flow state and stage, texts, plan    |
-| `workorder_coverage`   | A     | Who pays and up to how much; one per order among live rows; a free revisit has no payer          |
-| `workorder_line`       | A     | A line: kind, card, warehouse, quantity, price, cost, serial, discount, VAT, approval, deferral  |
-| `workorder_total`      | T     | The order's total from its live lines; never synced, rebuilt by `rebuildTotals`                  |
-| `workorder_schema`     | Y     | The tables' version (`migrateModule`)                                                            |
+| Table                  | Class | What it keeps                                                                                        |
+| ---------------------- | ----- | ---------------------------------------------------------------------------------------------------- |
+| `workorder_type`       | A     | A type: code (unique among live rows), flow (`workshop`), stage set, intake form template, flags     |
+| `workorder_work_order` | A     | An order: number, type, customer, location, object, parent, flow state and stage, texts, plan        |
+| `workorder_coverage`   | A     | Who pays and up to how much; one per order among live rows; a free revisit has no payer              |
+| `workorder_line`       | A     | A line: kind, card, warehouse, "Stoktan düş", quantity, price, cost, serial, VAT, approval, deferral |
+| `workorder_total`      | T     | The order's total from its live lines; never synced, rebuilt by `rebuildTotals`                      |
+| `workorder_schema`     | Y     | The tables' version (`migrateModule`)                                                                |
 
 The customer and the payer reference `party_account`, the location `party_contact_address`. The
 status history is `workflow_transition`, subject type `workorder.work_order`. A part's

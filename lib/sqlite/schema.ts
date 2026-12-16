@@ -185,8 +185,20 @@ CREATE TABLE workorder_total (
 );
 `;
 
+/**
+ * Step 2: a line's `deduct_stock` ("Stoktan düş"). Off, the stock never follows the line (no
+ * reservation, no issue); every line from before is on, as it was.
+ */
+const WORK_ORDER_SCHEMA_V2_SQL = `
+ALTER TABLE workorder_line
+  ADD COLUMN deduct_stock INTEGER NOT NULL DEFAULT 1 CHECK (deduct_stock IN (0, 1));
+`;
+
 /** The steps, in order: step `n` takes the tables from version `n - 1` to `n`. */
-const STEPS: readonly string[] = [WORK_ORDER_SCHEMA_V1_SQL];
+const STEPS: readonly string[] = [
+  WORK_ORDER_SCHEMA_V1_SQL,
+  WORK_ORDER_SCHEMA_V2_SQL,
+];
 
 /** The version this package's service expects. */
 const WORK_ORDER_SCHEMA_VERSION = STEPS.length;
@@ -236,6 +248,7 @@ export {
   WORK_ORDER_MODULE,
   migrateWorkOrderSchema,
   WORK_ORDER_SCHEMA_V1_SQL,
+  WORK_ORDER_SCHEMA_V2_SQL,
   WORK_ORDER_SCHEMA_VERSION,
   workOrderSchemaVersion,
 };

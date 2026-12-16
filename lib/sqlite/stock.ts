@@ -81,11 +81,17 @@ const orderSource = (id: string): StockSource => ({
   id,
 });
 
-/** Whether the stock follows a line: a part with a product card and a warehouse. */
+/**
+ * Whether the stock follows a line: a part with a product card and a warehouse whose
+ * "Stoktan düş" is on.
+ */
 const isStocked = (
-  line: Pick<WorkOrderLine, "kind" | "itemId" | "warehouseId">
+  line: Pick<WorkOrderLine, "kind" | "itemId" | "warehouseId" | "deductStock">
 ): line is WorkOrderLine & { itemId: string; warehouseId: string } =>
-  line.kind === "part" && line.itemId !== null && line.warehouseId !== null;
+  line.kind === "part" &&
+  line.itemId !== null &&
+  line.warehouseId !== null &&
+  line.deductStock;
 
 /** What a line's entry for its current product card and warehouse says is issued. */
 const currentIssued = (
