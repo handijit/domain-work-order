@@ -140,7 +140,7 @@ const coverage = defineTable({
     note: { type: "text", specName: "not" },
   },
   description:
-    "Who pays a work order and up to how much (K-1): paid, insurance, fleet, warranty, contract or free revisit (no payer, cap or deductible), the payer account, the cap and the deductible net of VAT; one per order among live rows.",
+    "Who pays a work order and up to how much: paid, insurance, fleet, warranty, contract or free revisit (no payer, cap or deductible), the payer account, the cap and the deductible net of VAT; one per order among live rows.",
 });
 
 const line = defineTable({

@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 describe("1.0.0", () => {
-  test("K-6: a completion short of ordinary stock was refused under the engine's warn policy", () => {
+  test("negative stock: a completion short of ordinary stock was refused under the engine's warn policy", () => {
     // The archive posted the issue without `allowNegative`, so the ledger's `warn` policy asked
     // for a confirmation nobody could give and the order could not be completed.
     const w = open({ policy: "warn" });

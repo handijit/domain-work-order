@@ -10,7 +10,7 @@ import { openWorld, units } from "../support/world";
 import type { World } from "../support/world";
 
 // The service engine's invariants (§3.4) that this package keeps, over random worlds on the real
-// ledger under the engine's `warn` policy (K-6):
+// ledger under the engine's `warn` policy (negative stock with a warning):
 //
 // 1. A work order's total is the sum of its `not_required` and `approved` lines only.
 // 2. Reservations: a line has at most one open reservation, and only a live reserving stocked

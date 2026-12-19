@@ -14,7 +14,7 @@ engine (`workorder` module) and its first program, the car service.
 - **Types, orders, coverage, lines.** A type names its flow (workshop or field), stage set and
   intake form template. An order has a customer (a `@handijitcom/domain-party` account), an
   object (`asset.object`, polymorphic), a parent order, its complaint, category, finding and
-  plan. One coverage record says who pays (K-1): `paid`, `insurance`, `fleet`, `warranty`,
+  plan. One coverage record says who pays: `paid`, `insurance`, `fleet`, `warranty`,
   `contract` or `free_revisit` (no payer, every line priced 0, a parent order required), with
   the payer account, the cap and the deductible net of VAT. Lines are labour, part, service,
   surcharge or external service, each with an approval status, the performer, an "inside the
@@ -34,7 +34,7 @@ completed → delivered → closed`, the side states `awaiting_approval`, `await
   nothing, else "Sipariş edilecek" (R2), release on reject, defer, delete and cancel (R3), retry
   the waiting lines when goods arrive (R4), hand over on a move (R5), issue the counted lines on
   completion at the weighted average cost, only the difference after a reopening, everything
-  back on a cancellation (R6). Short ordinary stock is issued below zero (K-6); the ledger
+  back on a cancellation (R6). Short ordinary stock is issued below zero (service engine §3.4); the ledger
   refuses a lot or a serial number below zero.
 - **"Stoktan düş" per line** (`deductStock`, default on). Off, the stock never follows the line:
   no reservation, no issue, never "Sipariş edilecek", no warehouse needed, and it may carry its
@@ -112,7 +112,7 @@ let flow;
 const workOrders = createWorkOrderService(data, {
   workflow: () => flow,
   party: createPartyStore(data),
-  stock: stockService, // @handijitcom/domain-stock's service, with the `warn` policy (K-6)
+  stock: stockService, // @handijitcom/domain-stock's service, with the `warn` policy
 });
 flow = createWorkflowService(data, {
   workflows: compileWorkOrderWorkflows(),
@@ -217,7 +217,7 @@ A stale `version` is data's `VERSION_CONFLICT`; a lot short where the ledger fin
 | It is rejected, deferred or removed; the order is cancelled  | Released; nothing moves                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | Goods arrive                                                 | `retryReservations({ itemId, warehouseId })`; waiting lines reserve, oldest first                                                                                                                                                                                                                                                                                                                                                                                        |
 | A line moves to another order                                | An open reservation is handed over; otherwise the new line reserves anew                                                                                                                                                                                                                                                                                                                                                                                                 |
-| The order is completed (any transition into `completed`)     | Counted lines leave the stock at the weighted average cost (posted with `allowNegative`, K-6)                                                                                                                                                                                                                                                                                                                                                                            |
+| The order is completed (any transition into `completed`)     | Counted lines leave the stock at the weighted average cost (posted with `allowNegative`)                                                                                                                                                                                                                                                                                                                                                                                 |
 | A completed, delivered or closed order                       | Locked (`WRONG_STATUS`); deferred lines can still move or be given up                                                                                                                                                                                                                                                                                                                                                                                                    |
 | A reopened order completes again; is cancelled               | Only the difference moves, returned to the location and lot it left; everything comes back                                                                                                                                                                                                                                                                                                                                                                               |
 | A serial-tracked stocked part                                | `assignLineSerial` (the engine's `parts.serial.assign`) sets the stock serial (`serialId`); its issue carries it and leaves from where the serial is; without it the completion is refused (`serial_required`); another card or a line the stock no longer follows clears it. A line with a serial is one unit: another quantity is `INVALID` on `quantity` (`serial_quantity`); two units are two lines. `serialNo` stays text for a customer's own or a non-stock part |
@@ -231,7 +231,7 @@ A stale `version` is data's `VERSION_CONFLICT`; a lot short where the ledger fin
 
 - **Required fields.** The engine's record definitions (`engine-kit`) make a work order's
   account, a line's description and a type's stage set required; the package takes them empty.
-- **K-6.** The engine installs `@handijitcom/domain-stock`'s `warn` negative stock policy: the
+- **Negative stock.** The engine installs `@handijitcom/domain-stock`'s `warn` negative stock policy: the
   completion posts with `allowNegative`, so ordinary stock goes below zero with the stock's
   warning report; under `forbid` a short completion is refused.
 
@@ -242,7 +242,7 @@ A stale `version` is data's `VERSION_CONFLICT`; a lot short where the ledger fin
 | `@handijit/*` peers                               | `@handijitcom/*`; dates from `@handijitcom/date`, sorting `compareTr` |
 | `cari_account`, `cari_contact_address`            | `party_account`, `party_contact_address`                              |
 | Codes `LOCKED`, `IN_USE`                          | `WRONG_STATUS` (`locked`, `removeState`), `BLOCKED` (`typeInUse`, …)  |
-| The issue posted without options                  | `post(source, inputs, { allowNegative: true })` (K-6)                 |
+| The issue posted without options                  | `post(source, inputs, { allowNegative: true })`                       |
 | `program-tools` contract step, `vendor/` tarballs | Removed                                                               |
 
 ## Bundle size

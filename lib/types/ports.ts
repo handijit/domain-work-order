@@ -103,7 +103,7 @@ type WorkOrderStock = {
     taken?: Map<string, number>;
   }): StockAllocation;
   /**
-   * Posts movements for a source. The work order passes `allowNegative: true` (K-6: an issue is
+   * Posts movements for a source. The work order passes `allowNegative: true` (an issue is
    * written even when the stock is short); the stock still refuses a lot or a serial number
    * below zero and its `forbid` policy (`BLOCKED`, `details.reason` `"negative_stock"`).
    */

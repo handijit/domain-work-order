@@ -9,7 +9,7 @@ import type { World, WorldOptions } from "../support/world";
 // cancellation let go; R4 goods arriving try the waiting lines again, oldest first; R5 a move
 // hands the reservation to the new line; R6 the completion issues at the weighted average cost,
 // a reopened and completed again order moves only the difference, a cancellation brings back
-// what left. With K-6: the issue is written even when stock is short.
+// what left. Under the `warn` policy the issue is written even when stock is short.
 
 const opened: World[] = [];
 const open = (options: WorldOptions = {}): World => {
@@ -307,7 +307,7 @@ describe("R6: the completion issues; reopen moves the difference; cancel brings 
     expect(w.service.issuedParts({ workOrderId: wo.id })).toEqual([]);
   });
 
-  test("K-6: short ordinary stock is issued below zero; lots never go below zero", () => {
+  test("short ordinary stock is issued below zero; lots never go below zero", () => {
     const w = open();
     const balata = w.product("BALATA");
     w.receive(balata, 1, 100);

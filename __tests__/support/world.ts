@@ -66,7 +66,7 @@ type WorldOptions = {
    * `averageCost` (a host on an older stock face), or none.
    */
   stock?: "ledger" | "memory" | "no-average" | "none";
-  /** The ledger's negative stock policy; default `warn` (K-6). */
+  /** The ledger's negative stock policy; default `warn`. */
   policy?: NegativeStockPolicy;
   hooks?: WorkOrderHooks;
   hostRequirements?: readonly WorkOrderRequirementCheck[];

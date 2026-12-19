@@ -111,7 +111,7 @@ const DEFER_URGENCIES = ["urgent", "soon", "watch"] as const;
 const DEFERRED_OUTCOMES = ["open", "moved", "abandoned"] as const;
 
 /**
- * Who pays a work order (the engine's coverage type, K-1): the customer, an insurer, a fleet's
+ * Who pays a work order (the engine's coverage type): the customer, an insurer, a fleet's
  * parent account, a warranty giver, a service contract, or nobody: a free revisit or the
  * completion of a missing part (`free_revisit`, engine request E1: no payer, every line priced 0,
  * a parent order required).

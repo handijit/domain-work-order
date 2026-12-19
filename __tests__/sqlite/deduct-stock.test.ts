@@ -379,7 +379,7 @@ describe("schema steps 2 and 3", () => {
   });
 });
 
-// The owner's rule (16 Dec 2026): "Stoktan düş" changes only the part's stock. Every cost and
+// program-docs ux/oto-servis.md 1.4: "Stoktan düş" changes only the part's stock. Every cost and
 // profit figure counts an unchecked line exactly as if it had been issued: the part's weighted
 // average cost when the order completes ("Hazır"), times the quantity; never 0.
 describe("an unchecked part line costs what its issue would have", () => {

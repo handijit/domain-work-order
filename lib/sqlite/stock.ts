@@ -214,7 +214,7 @@ const createStockRules = (
     inputs: readonly StockMovementInput[]
   ): void => {
     try {
-      // K-6: the issue is written even when the stock is short; ordinary stock goes below zero
+      // The issue is written even when the stock is short; ordinary stock goes below zero
       // (the stock's negative report shows it), the stock refuses a lot or a serial number.
       stock.post(orderSource(workOrder.id), inputs, { allowNegative: true });
     } catch (error) {
