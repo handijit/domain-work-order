@@ -11,7 +11,7 @@ import {
 import { caught, kurus, lira, openWorld, units } from "../support/world";
 import type { World, WorldOptions } from "../support/world";
 
-// "Stoktan düş" (`deductStock`, the owner's decision of 16 Dec 2026): on, a carded part line
+// "Stoktan düş" (`deductStock`, program-docs ux/oto-servis.md §1.4): on, a carded part line
 // reserves and is issued on completion as before; off, the stock never follows the line — no
 // reservation, no issue, no "to order" — while its amount counts the same.
 
