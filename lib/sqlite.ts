@@ -15,4 +15,5 @@ export type {
   WorkOrderServiceOptions,
   WorkOrderWorkflowParts,
 } from "./sqlite/service";
+export type { SubjectMove, SubjectMover } from "./sqlite/subject-move";
 export { WORK_ORDER_TABLES } from "./sqlite/tables";

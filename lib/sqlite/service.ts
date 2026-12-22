@@ -70,6 +70,8 @@ import { toCoverage, toLine, toTotal, toType, toWorkOrder } from "./rows";
 import { createStockRules, isStockCosted, isStocked } from "./stock";
 import type { LineIssues, StockLine } from "./stock";
 import { WORK_ORDER_TABLES } from "./tables";
+import { createSubjectMover } from "./subject-move";
+import type { SubjectMover } from "./subject-move";
 
 /** Options of `createWorkOrderService`. */
 type WorkOrderServiceOptions = {
@@ -139,7 +141,7 @@ const MAX_PROFIT_IDS = 500;
 const createWorkOrderService = (
   data: DataContext,
   options: WorkOrderServiceOptions
-): WorkOrderService => {
+): WorkOrderService & SubjectMover => {
   const { party, stock, hooks = {}, onEvent } = options;
   const texts = withWorkOrderTexts(options.texts);
   const types = createStore(data, WORK_ORDER_TABLES.type);
@@ -1964,7 +1966,7 @@ const createWorkOrderService = (
     },
     rebuildTotals,
   };
-  return service;
+  return { ...service, ...createSubjectMover(data) };
 };
 
 export type {

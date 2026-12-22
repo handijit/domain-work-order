@@ -45,7 +45,7 @@ import {
   createWorkOrderService,
   migrateWorkOrderSchema,
 } from "../../lib/sqlite";
-import type { WorkOrderService } from "../../lib/sqlite";
+import type { SubjectMover, WorkOrderService } from "../../lib/sqlite";
 import { createMemoryStock } from "../../lib/testing";
 import type { MemoryStock } from "../../lib/testing";
 
@@ -121,21 +121,24 @@ const openWorld = (options: WorldOptions = {}) => {
     hostRequirements,
   });
   let flow: ReturnType<typeof createWorkflowService> | null = null;
-  const service: WorkOrderService = createWorkOrderService(data, {
-    workflow: () => flow as NonNullable<typeof flow>,
-    party,
-    ...(stock === undefined ? {} : { stock }),
-    ...(options.hooks === undefined ? {} : { hooks: options.hooks }),
-    hostRequirements,
-    ...(options.today === undefined ? {} : { today: options.today }),
-    ...(options.repeatWindowDays === undefined
-      ? {}
-      : { repeatWindowDays: options.repeatWindowDays }),
-    ...(options.numbering === undefined
-      ? {}
-      : { numbering: options.numbering }),
-    onEvent: (event) => events.push(event),
-  });
+  const service: WorkOrderService & SubjectMover = createWorkOrderService(
+    data,
+    {
+      workflow: () => flow as NonNullable<typeof flow>,
+      party,
+      ...(stock === undefined ? {} : { stock }),
+      ...(options.hooks === undefined ? {} : { hooks: options.hooks }),
+      hostRequirements,
+      ...(options.today === undefined ? {} : { today: options.today }),
+      ...(options.repeatWindowDays === undefined
+        ? {}
+        : { repeatWindowDays: options.repeatWindowDays }),
+      ...(options.numbering === undefined
+        ? {}
+        : { numbering: options.numbering }),
+      onEvent: (event) => events.push(event),
+    }
+  );
   const permissions = createPermissionTable({ admin: ["*"], clerk: [] });
   flow = createWorkflowService(data, {
     workflows: [field, workshop],

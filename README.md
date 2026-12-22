@@ -60,6 +60,7 @@ completed → delivered → closed`, the side states `awaiting_approval`, `await
 - [Engine duties](#engine-duties)
 - [Migrating from @handijit/domain-work-order](#migrating-from-handijitdomain-work-order)
 - [Bundle size](#bundle-size)
+- [Merged cards](#merged-cards)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -254,6 +255,25 @@ Unminified, measured by `npm run size`:
 | `build/index.mjs`   | 28.00 kB  | 8.84 kB  |
 | `build/sqlite.mjs`  | 103.48 kB | 22.69 kB |
 | `build/testing.mjs` | 3.68 kB   | 1.18 kB  |
+
+## Merged cards
+
+When two cards become one, `moveSubject(type, fromId, toId, reason?)` moves the work orders'
+customer and payer accounts, and their objects and origins. Call it from domain-party's hooks,
+inside the merge's transaction; a merge refused later takes everything back.
+
+```ts
+const party = createPartyStore(data, {
+  onContactMerge: (from, to) => {
+    service.moveSubject("party.contact", from, to);
+  },
+  onAccountMerge: (from, to) => {
+    service.moveSubject("party.account", from, to);
+  },
+});
+```
+
+It answers `{ moved, merged }`; each moved row is journaled and keeps its version.
 
 ## Contributing
 

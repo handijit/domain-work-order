@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-22
+
+### Added
+
+- `moveSubject(type, fromId, toId, reason?)`: when two cards become one, moves the work orders'
+  customer and payer accounts, and their objects and origins inside the merge's transaction
+  (`SubjectMover`, `SubjectMove`).
+
 ## [1.4.0] - 2026-12-16
 
 ### Breaking
