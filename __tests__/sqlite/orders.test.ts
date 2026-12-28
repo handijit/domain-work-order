@@ -464,6 +464,38 @@ describe("creating a work order", () => {
 });
 
 describe("changing and removing a work order", () => {
+  test("takes another type of its own flow, an open one only", () => {
+    const w = open();
+    const saved = (code: string, more = {}) =>
+      w.service.saveType({ code, name: code, workshop: true, ...more }).id;
+    const wo = w.service.createWorkOrder({ typeId: w.workshopType.id });
+    const change = (typeId: string) =>
+      w.service.updateWorkOrder({
+        id: wo.id,
+        version: w.service.getWorkOrder({ id: wo.id })?.version as number,
+        typeId,
+      });
+    const refused = (typeId: string): unknown => {
+      expect(fieldsOf(() => change(typeId))).toEqual(["typeId"]);
+      return (caught(() => change(typeId)) as { fields: { message: string }[] })
+        .fields[0]?.message;
+    };
+    expect(refused(UNKNOWN)).toBe("İş emri türü bulunamadı.");
+    expect(refused(saved("PASİF", { active: false }))).toContain("pasif");
+    expect(refused(w.fieldType.id)).toContain("aynı işleyişteki");
+    expect(refused(saved("GARANTİ", { coverageRequired: true }))).toContain(
+      "kapsam bilgisi"
+    );
+    const motor = saved("MOTOR");
+    expect(change(motor).typeId).toBe(motor);
+    expect(change(motor).typeId).toBe(motor);
+    // A stage belongs to its type's set: another set starts without one.
+    expect(change(saved("BOYA", { stageSet: "kaporta" }))).toMatchObject({
+      stage: null,
+      status: "open",
+    });
+  });
+
   test("fields, the parent tree, the currency with its coverage", () => {
     const w = open();
     const parent = w.order();

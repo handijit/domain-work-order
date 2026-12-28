@@ -869,6 +869,20 @@ const createWorkOrderService = (
           check.add("currency", texts.fields.currencyInUse);
         patch.currency = currency;
       }
+      const typeId = check.id("typeId", input.typeId);
+      if (typeId !== undefined && typeId !== before.typeId) {
+        const row = find(types, typeId);
+        const type = row === undefined ? null : toType(row);
+        const stands = typeOf(before.typeId);
+        if (type === null) check.add("typeId", texts.fields.typeMissing);
+        else if (!type.active) check.add("typeId", texts.fields.typeInactive);
+        else if (type.workshop !== stands.workshop)
+          check.add("typeId", texts.fields.typeFlow);
+        else if (type.coverageRequired && coverageRow(before.id) === undefined)
+          check.add("typeId", texts.fields.coverageRequired);
+        else if (type.stageSet !== stands.stageSet) patch.stage = null;
+        patch.type_id = typeId;
+      }
       checkPlan(check, {
         planned_start: before.plannedStart,
         planned_end: before.plannedEnd,

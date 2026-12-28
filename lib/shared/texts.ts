@@ -34,6 +34,7 @@ type WorkOrderTexts = {
     boolean: string;
     typeMissing: string;
     typeInactive: string;
+    typeFlow: string;
     accountMissing: string;
     payerRequired: string;
     coverageRequired: string;
@@ -124,6 +125,8 @@ const WORK_ORDER_TEXTS: WorkOrderTexts = {
     boolean: "Evet ya da hayır olmalı.",
     typeMissing: "İş emri türü bulunamadı.",
     typeInactive: "Bu iş emri türü pasif; yeni iş emrinde kullanılamaz.",
+    typeFlow:
+      "İş emri türü yalnız aynı işleyişteki bir türle değişir: atölye işi atölye, saha işi saha türüyle.",
     accountMissing: "Cari hesap bulunamadı.",
     payerRequired: "Bu kapsam tipinde ödeyen hesap zorunludur.",
     coverageRequired: "Bu iş emri türünde kapsam bilgisi zorunludur.",

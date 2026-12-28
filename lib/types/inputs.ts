@@ -68,6 +68,8 @@ type CreateWorkOrderInput = WorkOrderFields & {
 type UpdateWorkOrderInput = WorkOrderFields & {
   id: string;
   version: number;
+  /** Another type of the same flow (workshop or field): what is done changes, not its steps. */
+  typeId?: string;
   currency?: string;
 };
 /** A coverage record to write (added or replaced; one per order). */

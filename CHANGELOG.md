@@ -6,6 +6,11 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `updateWorkOrder` takes `typeId`: an open work order changes to another active type of the same
+  flow (workshop or field); without it nothing changes.
+
 ## [1.5.0] - 2026-12-22
 
 ### Added
