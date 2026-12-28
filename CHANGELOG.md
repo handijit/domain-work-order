@@ -6,6 +6,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-28
+
 ### Added
 
 - `updateWorkOrder` takes `typeId`: an open work order changes to another active type of the same
